@@ -57,9 +57,7 @@
 - **廣義重力與校正樓地板**：校正後重力方向會跟隨新的世界方向；重力樓地板高度與「高度切換」偏移會一起考量，並支援重力時間步進（gravity time step）。
 - **高度切換／重力地面高度偏移**：可快速在「站立」與「坐下」高度之間切換，也能直接從 Y 軸偏移量帶入高度偏移。
 - **重力設定整合到首頁**：包含開關、重力強度、月球／火星／地球／木星快速按鈕、保留動量、摩擦力與甩動強度（1x／2x／3x）。
-- **Windows 11 縮放**：沿用新版 Qt 的 `QHighDpi` 高 DPI 處理，不再移植舊版手動座標縮放。
 - **繁體中文介面**：已補齊首頁新功能的繁體中文翻譯，中文字型使用 Noto Sans TC／Noto Sans CJK。
-- **一鍵編譯與可攜版**：本機提供 `Z:\A\build.bat`，會自動載入 MSVC、Qt、CMake、Ninja 與 Vulkan 環境，依 `docs/building.md` 流程編譯，最後產生可攜資料夾 `out\portable\x64-Release`（含 Qt 與 MSVC 執行階段，可整包複製到其他電腦執行）。
 
 > 首頁原本的「Profiles（設定檔）」與「Stats（統計）」區塊目前為隱藏狀態，功能仍保留在對應頁面（設定檔可在動態、影像與導護系統頁使用，統計可在「統計數據」頁查看）。
 
@@ -689,7 +687,7 @@ C:\Users\<使用者名稱>\AppData\Roaming\AdvancedSettings-Team\OpenVRAdvancedS
 本機已提供不需自行設定環境變數的編譯腳本：
 
 ```bat
-Z:\A\build.bat
+build.bat
 ```
 
 腳本會依 `docs/building.md` 的 Windows 編譯流程執行以下 5 個步驟：
