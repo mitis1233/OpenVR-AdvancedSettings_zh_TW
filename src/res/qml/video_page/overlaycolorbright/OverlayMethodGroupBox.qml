@@ -38,7 +38,7 @@ SettingsGroupBox {
 
             MySlider {
                 id: brightnessSlider
-                from: 0.2
+                from: 0.01
                 to: 1.0
                 stepSize: 0.01
                 value: 1.0
@@ -58,8 +58,8 @@ SettingsGroupBox {
                 function onInputEvent(input) {
                     var val2 = parseFloat(input)
                     if (!isNaN(val2)) {
-                        if (val2 < 3) {
-                            val2 = 3
+                        if (val2 < 1) {
+                            val2 = 1
                         } else if (val2 > 100.0) {
                             val2 = 100.0
                         }

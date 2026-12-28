@@ -218,6 +218,37 @@ private:
     float m_lastControllerPosition[3];
     bool m_heightToggle = false;
     float m_gravityFloor = 0.0f;
+    // State saved right before the last front / VRC calibration
+    struct CalibrationUndo
+    {
+        float pitch = 0.0f;
+        float yaw = 0.0f;
+        float roll = 0.0f;
+        float offsetX = 0.0f;
+        float offsetY = 0.0f;
+        float offsetZ = 0.0f;
+        bool yawTouched = false;
+        bool rollTouched = false;
+        bool xTouched = false;
+        bool yTouched = false;
+        bool zTouched = false;
+        double calibrationFloor = 0.0;
+    };
+    CalibrationUndo m_calibrationUndo;
+    bool m_calibrationUndoValid = false;
+    // True once a tilted orientation was written to the runtime transform
+    // paths, so resetting the tilt can restore the plain transform.
+    bool m_standingTransformWritten = false;
+    bool m_seatedTransformWritten = false;
+    // Reset writes the plain transform for a few more frames and forces the
+    // working copy preview to be refreshed, so the runtime reliably drops the
+    // tilted transform instead of keeping it cached.
+    int m_plainTransformRefreshTicks = 0;
+    int m_forceSpaceUpdateTicks = 0;
+    double m_lastGravityNormal[3] = { 0.0, 1.0, 0.0 };
+    double m_calibrationFloor = 0.0;
+    uint64_t m_lastGravityVsyncFrame = 0;
+    double m_gravityFrameConsumed = 0.0;
     bool m_ignoreChaperoneState = false;
     // Set lastHandQuaternion.w to -1000.0 when last hand is invalid.
     vr::HmdQuaternion_t m_lastHandQuaternion
@@ -368,6 +399,9 @@ private:
     void setActiveOrientSource( OrientSource source );
     void releaseOrientSource( OrientSource source );
     vr::TrackedDeviceIndex_t orientSourceDeviceIndex() const;
+    bool calibratedGravityNormal( double normal[3] ) const;
+    double gravityHeightAboveFloor() const;
+    double gravityTimeStep( double wallSeconds );
     void updateGravity();
     void updateSpace( bool forceUpdate = false );
     vr::HmdMatrix34_t orientationOffsetMatrix() const;
@@ -541,6 +575,18 @@ public slots:
 
     void modOffsetRoll( float value, bool notify = true );
     void modOffsetPitch( float value, bool notify = true );
+    // Sets the pitch offset so that the direction the HMD is currently looking
+    // at becomes level (0 degrees pitch). Uses the live HMD pose.
+    void calibrateFrontPitch();
+    // Same as calibrateFrontPitch(), and additionally turns the yaw offset so
+    // the direction the HMD is looking at becomes the straight-ahead (-Z)
+    // direction of the play space (VRChat style forward calibration).
+    void calibrateVrc();
+    void calibrateFront( bool alsoYaw );
+    // Undoes the last calibrateFrontPitch() / calibrateVrc(): restores the
+    // pitch, yaw and offsets it changed. Does nothing if there is nothing to
+    // undo (or the offsets were reset in the meantime).
+    void resetFrontCalibration();
     void modOffsetYaw( float value, bool notify = true );
 
     void setLockX( bool value, bool notify = true );

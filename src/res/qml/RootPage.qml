@@ -20,6 +20,7 @@ MyStackViewPage {
         spacing: 8
 
         SettingsGroupBox {
+            visible: false // Hide the Profiles section without removing its functionality.
             rowHeight: groupBoxRowHeight
             title: qsTr("Profiles")
             ColumnLayout {
@@ -98,6 +99,7 @@ MyStackViewPage {
         }
 
         SettingsGroupBox {
+            visible: false // Hide the Stats section without removing its functionality.
             rowHeight: groupBoxRowHeight
             title: qsTr("Stats")
             ColumnLayout {
@@ -214,6 +216,395 @@ MyStackViewPage {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignRight
                             text: "0"
+                        }
+                    }
+                }
+            }
+        }
+
+        SettingsGroupBox {
+            rowHeight: groupBoxRowHeight
+            title: qsTr("Brightness")
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 0
+
+                RowLayout {
+                    Layout.preferredHeight: groupBoxRowHeight
+                    Layout.fillWidth: true
+                    MyToggleButton {
+                        id: summaryBrightnessToggle
+                        text: qsTr("On/Off")
+                        onToggled: {
+                            VideoTabController.setBrightnessEnabled(this.checked, true)
+                        }
+                    }
+
+                    Item {
+                        Layout.preferredWidth: 150
+                    }
+
+                    MyText {
+                        text: qsTr("Brightness")
+                        horizontalAlignment: Text.AlignRight
+                        Layout.rightMargin: 10
+                    }
+
+                    MySlider {
+                        id: summaryBrightnessSlider
+                        from: 0.01
+                        to: 1.0
+                        stepSize: 0.01
+                        value: 1.0
+                        Layout.fillWidth: true
+                        onMoved: {
+                            VideoTabController.setBrightnessOpacityValue(this.value.toFixed(2), true)
+                        }
+                    }
+
+                    MyTextField {
+                        id: summaryBrightnessValueText
+                        text: "100%"
+                        keyBoardUID: 901
+                        Layout.preferredWidth: 100
+                        Layout.leftMargin: 10
+                        horizontalAlignment: Text.AlignHCenter
+                        function onInputEvent(input) {
+                            var val = parseFloat(input)
+                            if (!isNaN(val)) {
+                                if (val < 1) {
+                                    val = 1
+                                } else if (val > 100.0) {
+                                    val = 100.0
+                                }
+                                var v = (val/100)
+                                VideoTabController.setBrightnessOpacityValue(v.toFixed(2), true)
+                            }
+                            text = Math.round(VideoTabController.brightnessOpacityValue * 100) + "%"
+                        }
+                    }
+                }
+            }
+        }
+
+        SettingsGroupBox {
+            rowHeight: groupBoxRowHeight
+            title: qsTr("Pitch")
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 0
+
+                RowLayout {
+                    Layout.preferredHeight: groupBoxRowHeight
+                    spacing: 8
+                    MyPushButton2 {
+                        Layout.preferredWidth: 40
+                        text: "0"
+                        onClicked: {
+                            MoveCenterTabController.offsetPitch = 0
+                        }
+                    }
+
+                    MyPushButton2 {
+                        Layout.preferredWidth: 40
+                        text: "-"
+                        onClicked: {
+                            MoveCenterTabController.modOffsetPitch(-5)
+                        }
+                    }
+
+                    MyTextField {
+                        id: summaryPitchText
+                        text: "0°"
+                        keyBoardUID: 1102
+                        Layout.preferredWidth: 140
+                        horizontalAlignment: Text.AlignHCenter
+                        function onInputEvent(input) {
+                            var val = parseFloat(input)
+                            if (!isNaN(val)) {
+                                MoveCenterTabController.offsetPitch = val
+                            }
+                            text = parseFloat(MoveCenterTabController.offsetPitch.toFixed(2)) + "°"
+                        }
+                    }
+
+                    MyPushButton2 {
+                        Layout.preferredWidth: 40
+                        text: "+"
+                        onClicked: {
+                            MoveCenterTabController.modOffsetPitch(5)
+                        }
+                    }
+
+                    // Buttons size to their text (large font, language dependent)
+                    // instead of a fixed width, so nothing gets cut off.
+                    MyPushButton {
+                        Layout.leftMargin: 12
+                        text: qsTr("Front Calibrate")
+                        onClicked: {
+                            MoveCenterTabController.calibrateFrontPitch()
+                        }
+                    }
+
+                    MyPushButton {
+                        text: qsTr("VRC Calibrate")
+                        onClicked: {
+                            MoveCenterTabController.calibrateVrc()
+                        }
+                    }
+
+                    MyPushButton {
+                        text: qsTr("Reset")
+                        onClicked: {
+                            MoveCenterTabController.resetFrontCalibration()
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    // 補上足夠的寬度 (180)，讓「鎖定俯仰」四個字不會被截斷成「鎖...」
+                    MyToggleButton {
+                        id: summaryLockPitchToggle
+                        Layout.preferredWidth: 180
+                        text: qsTr("Lock Pitch")
+                        onToggled: {
+                            MoveCenterTabController.lockPitchToggle = this.checked
+                        }
+                    }
+                }
+            }
+        }
+
+        SettingsGroupBox {
+            rowHeight: groupBoxRowHeight
+            title: qsTr("Height Toggle / Gravity Floor Offset")
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 0
+
+                RowLayout {
+                    Layout.preferredHeight: groupBoxRowHeight
+                    Layout.fillWidth: true
+                    MyToggleButton {
+                        id: summaryHeightToggleButton
+                        text: qsTr("On/Off")
+                        onToggled: {
+                            MoveCenterTabController.heightToggle = this.checked
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    MyText {
+                        text: qsTr("Height Offset (+ is down)")
+                        horizontalAlignment: Text.AlignRight
+                        Layout.rightMargin: 2
+                    }
+
+                    MyTextField {
+                        id: summaryHeightToggleOffsetText
+                        text: "-1.00"
+                        keyBoardUID: 151
+                        Layout.preferredWidth: 140
+                        Layout.leftMargin: 10
+                        Layout.rightMargin: 10
+                        horizontalAlignment: Text.AlignHCenter
+                        function onInputEvent(input) {
+                            var val = parseFloat(input)
+                            if (!isNaN(val)) {
+                                MoveCenterTabController.heightToggleOffset = val.toFixed(2)
+                                text = MoveCenterTabController.heightToggleOffset.toFixed(2)
+                            } else {
+                                text = MoveCenterTabController.heightToggleOffset.toFixed(2)
+                            }
+                        }
+                    }
+
+                    MyPushButton {
+                        id: summaryHeightOffsetFromYOffsetButton
+                        Layout.preferredWidth: Math.max(230, implicitWidth)
+                        text: qsTr("Set From Y-Offset")
+                        onClicked: {
+                            MoveCenterTabController.heightToggleOffset = MoveCenterTabController.offsetY
+                        }
+                    }
+                }
+            }
+        }
+
+        SettingsGroupBox {
+            rowHeight: groupBoxRowHeight
+            title: qsTr("Gravity")
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 0
+
+                MyToggleButton {
+                    id: summaryGravityToggleButton
+                    Layout.preferredHeight: groupBoxRowHeight
+                    text: qsTr("On/Off")
+                    Layout.fillWidth: true
+                    Layout.rightMargin: 0
+                    onToggled: {
+                        MoveCenterTabController.gravityActive = this.checked
+                    }
+                }
+                LineSeparator {
+                }
+                RowLayout {
+                    Layout.preferredHeight: groupBoxRowHeight
+                    spacing: 16
+                    Layout.leftMargin: 32
+
+                    MyText {
+                        text: qsTr("Gravity Strength (+ is down)")
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignLeft
+                    }
+                    MyTextField {
+                        id: summaryGravityStrengthText
+                        text: "9.80"
+                        keyBoardUID: 152
+                        Layout.preferredWidth: 120
+                        horizontalAlignment: Text.AlignHCenter
+                        function onInputEvent(input) {
+                            var val = parseFloat(input)
+                            if (!isNaN(val)) {
+                                MoveCenterTabController.gravityStrength = val.toFixed(2)
+                                text = MoveCenterTabController.gravityStrength.toFixed(2)
+                            } else {
+                                text = MoveCenterTabController.gravityStrength.toFixed(2)
+                            }
+                        }
+                    }
+                    MyPushButton {
+                        id: summaryGravityMoonButton
+                        Layout.preferredWidth: 110
+                        text: qsTr("Moon")
+                        onClicked: {
+                            MoveCenterTabController.gravityStrength = 1.62
+                        }
+                    }
+                    MyPushButton {
+                        id: summaryGravityMarsButton
+                        Layout.preferredWidth: 110
+                        text: qsTr("Mars")
+                        onClicked: {
+                            MoveCenterTabController.gravityStrength = 3.71
+                        }
+                    }
+                    MyPushButton {
+                        id: summaryGravityEarthButton
+                        Layout.preferredWidth: 110
+                        text: qsTr("Earth")
+                        onClicked: {
+                            MoveCenterTabController.gravityStrength = 9.80
+                        }
+                    }
+                    MyPushButton {
+                        id: summaryGravityJupiterButton
+                        Layout.preferredWidth: 110
+                        text: qsTr("Jupiter")
+                        onClicked: {
+                            MoveCenterTabController.gravityStrength = 24.79
+                        }
+                    }
+                }
+                LineSeparator {
+                }
+                MyToggleButton {
+                    id: summaryMomentumToggleButton
+                    Layout.preferredHeight: groupBoxRowHeight
+                    text: qsTr("Save Momentum")
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 32
+                    Layout.rightMargin: 0
+                    onToggled: {
+                        MoveCenterTabController.momentumSave = this.checked
+                    }
+                }
+                LineSeparator {
+                }
+                RowLayout {
+                    Layout.preferredHeight: groupBoxRowHeight
+                    spacing: 16
+                    Layout.leftMargin: 32
+
+                    MyText {
+                        text: qsTr("Friction")
+                        horizontalAlignment: Text.AlignLeft
+                    }
+                    MyTextField {
+                        id: summaryFrictionPercentText
+                        text: "0%"
+                        keyBoardUID: 156
+                        Layout.preferredWidth: 120
+                        horizontalAlignment: Text.AlignHCenter
+                        function onInputEvent(input) {
+                            var val = parseInt(input)
+                            if (!isNaN(val)) {
+                                if ( val > 999 )
+                                {
+                                    val = 999
+                                }
+                                if ( val < 0 )
+                                {
+                                    val = 0
+                                }
+
+                                MoveCenterTabController.frictionPercent = val
+                                text = MoveCenterTabController.frictionPercent + "%"
+                            } else {
+                                text = MoveCenterTabController.frictionPercent + "%"
+                            }
+                        }
+                    }
+                    Item {
+                        Layout.fillWidth: true
+                    }
+                    MyText {
+                        text: qsTr("Fling Strength")
+                        horizontalAlignment: Text.AlignLeft
+                    }
+                    MyTextField {
+                        id: summaryFlingStrengthText
+                        text: "1.0"
+                        keyBoardUID: 153
+                        Layout.preferredWidth: 120
+                        horizontalAlignment: Text.AlignHCenter
+                        function onInputEvent(input) {
+                            var val = parseFloat(input)
+                            if (!isNaN(val)) {
+                                MoveCenterTabController.flingStrength = val.toFixed(2)
+                                text = MoveCenterTabController.flingStrength.toFixed(2)
+                            } else {
+                                text = MoveCenterTabController.flingStrength.toFixed(2)
+                            }
+                        }
+                    }
+                    MyPushButton2 {
+                        Layout.preferredWidth: 50
+                        text: "1x"
+                        onClicked: {
+                            MoveCenterTabController.flingStrength = 1.0
+                        }
+                    }
+                    MyPushButton2 {
+                        Layout.preferredWidth: 50
+                        text: "2x"
+                        onClicked: {
+                            MoveCenterTabController.flingStrength = 2.0
+                        }
+                    }
+                    MyPushButton2 {
+                        Layout.preferredWidth: 50
+                        text: "3x"
+                        onClicked: {
+                            MoveCenterTabController.flingStrength = 3.0
                         }
                     }
                 }
@@ -344,9 +735,25 @@ MyStackViewPage {
        summaryMicVolumeSlider.value = AudioTabController.micVolume
        summaryMicMuteToggle.checked = AudioTabController.micMuted
        summaryPttToggle.checked = AudioTabController.pttEnabled
+       var brightvalue = VideoTabController.brightnessOpacityValue
+       summaryBrightnessSlider.value = brightvalue
+       summaryBrightnessValueText.text = Math.round(brightvalue*100)+ "%"
+       summaryBrightnessToggle.checked = VideoTabController.brightnessEnabled
+
+       summaryHeightToggleButton.checked = MoveCenterTabController.heightToggle
+       summaryHeightToggleOffsetText.text = MoveCenterTabController.heightToggleOffset.toFixed(2)
+
+       summaryGravityToggleButton.checked = MoveCenterTabController.gravityActive
+       summaryGravityStrengthText.text = MoveCenterTabController.gravityStrength.toFixed(2)
+       summaryMomentumToggleButton.checked = MoveCenterTabController.momentumSave
+       summaryFlingStrengthText.text = MoveCenterTabController.flingStrength.toFixed(2)
+       summaryFrictionPercentText.text = MoveCenterTabController.frictionPercent + "%"
+
+       summaryPitchText.text = parseFloat(MoveCenterTabController.offsetPitch.toFixed(2)) + "°"
+       summaryLockPitchToggle.checked = MoveCenterTabController.lockPitchToggle
    }
    Connections {
-       target: OverlayController 
+       target: OverlayController
        function onNewVersionDetectedChanged() {
            if (OverlayController.newVersionDetected)
            {
@@ -387,6 +794,14 @@ MyStackViewPage {
        function onVideoProfilesUpdated() {
            reloadVideoProfiles()
        }
+       function onBrightnessOpacityValueChanged() {
+           var brightvalue = VideoTabController.brightnessOpacityValue
+           summaryBrightnessSlider.value = brightvalue
+           summaryBrightnessValueText.text = Math.round(brightvalue*100)+ "%"
+       }
+       function onBrightnessEnabledChanged() {
+           summaryBrightnessToggle.checked = VideoTabController.brightnessEnabled
+       }
    }
 
    Connections {
@@ -402,6 +817,36 @@ MyStackViewPage {
        }
    }
 
+   Connections {
+       target: MoveCenterTabController
+       function onHeightToggleChanged() {
+           summaryHeightToggleButton.checked = MoveCenterTabController.heightToggle
+       }
+       function onHeightToggleOffsetChanged() {
+           summaryHeightToggleOffsetText.text = MoveCenterTabController.heightToggleOffset.toFixed(2)
+       }
+       function onGravityActiveChanged() {
+           summaryGravityToggleButton.checked = MoveCenterTabController.gravityActive
+       }
+       function onGravityStrengthChanged() {
+           summaryGravityStrengthText.text = MoveCenterTabController.gravityStrength.toFixed(2)
+       }
+       function onMomentumSaveChanged() {
+           summaryMomentumToggleButton.checked = MoveCenterTabController.momentumSave
+       }
+       function onFlingStrengthChanged() {
+           summaryFlingStrengthText.text = MoveCenterTabController.flingStrength.toFixed(2)
+       }
+       function onFrictionPercentChanged() {
+           summaryFrictionPercentText.text = MoveCenterTabController.frictionPercent + "%"
+       }
+       function onOffsetPitchChanged() {
+           summaryPitchText.text = parseFloat(MoveCenterTabController.offsetPitch.toFixed(2)) + "°"
+       }
+       function onRequireLockPitchChanged() {
+           summaryLockPitchToggle.checked = MoveCenterTabController.lockPitchToggle
+       }
+   }
 
    function updateStatistics() {
        var rotations = StatisticsTabController.hmdRotations

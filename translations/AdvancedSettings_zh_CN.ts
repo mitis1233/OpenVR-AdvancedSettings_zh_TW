@@ -1326,6 +1326,82 @@
         <source>%1 CW</source>
         <translation>%1 顺时针</translation>
     </message>
+    <message>
+        <source>Brightness</source>
+        <translation>亮度</translation>
+    </message>
+    <message>
+        <source>On/Off</source>
+        <translation>开启/关闭</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>纵摇</translation>
+    </message>
+    <message>
+        <source>Front Calibrate</source>
+        <translation>正前方校正</translation>
+    </message>
+    <message>
+        <source>VRC Calibrate</source>
+        <translation>VRC校正</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>重置</translation>
+    </message>
+    <message>
+        <source>Lock Pitch</source>
+        <translation>锁定纵摇</translation>
+    </message>
+    <message>
+        <source>Height Toggle / Gravity Floor Offset</source>
+        <translation>高度切换/重力地面高度偏移</translation>
+    </message>
+    <message>
+        <source>Height Offset (+ is down)</source>
+        <translation>高度偏移量（正值表示向下）</translation>
+    </message>
+    <message>
+        <source>Set From Y-Offset</source>
+        <translation>从Y轴偏移量带入</translation>
+    </message>
+    <message>
+        <source>Gravity</source>
+        <translation>重力</translation>
+    </message>
+    <message>
+        <source>Gravity Strength (+ is down)</source>
+        <translation>重力强度（正值表示向下）</translation>
+    </message>
+    <message>
+        <source>Moon</source>
+        <translation>月球</translation>
+    </message>
+    <message>
+        <source>Mars</source>
+        <translation>火星</translation>
+    </message>
+    <message>
+        <source>Earth</source>
+        <translation>地球</translation>
+    </message>
+    <message>
+        <source>Jupiter</source>
+        <translation>木星</translation>
+    </message>
+    <message>
+        <source>Save Momentum</source>
+        <translation>保留动量</translation>
+    </message>
+    <message>
+        <source>Friction</source>
+        <translation>摩擦力</translation>
+    </message>
+    <message>
+        <source>Fling Strength</source>
+        <translation>甩动强度</translation>
+    </message>
 </context>
 <context>
     <name>RotateSpaceGroupBox</name>

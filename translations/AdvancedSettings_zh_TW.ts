@@ -231,19 +231,19 @@
     </message>
 </context>
 <context>
-    <name>BrightnessGroupBox</name>
-    <message>
-        <location filename="../src/res/qml/video_page/brightness/BrightnessGroupBox.qml" line="11"/>
-        <location filename="../src/res/qml/video_page/brightness/BrightnessGroupBox.qml" line="33"/>
-        <source>Brightness</source>
-        <translation>亮度</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/video_page/brightness/BrightnessGroupBox.qml" line="23"/>
-        <source>On/Off</source>
-        <translation>啟動/關閉</translation>
-    </message>
-</context>
+        <name>BrightnessGroupBox</name>
+        <message>
+            <location filename="../src/res/qml/video_page/brightness/BrightnessGroupBox.qml" line="11" />
+            <location filename="../src/res/qml/video_page/brightness/BrightnessGroupBox.qml" line="33" />
+            <source>Brightness</source>
+            <translation>亮度</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/video_page/brightness/BrightnessGroupBox.qml" line="23" />
+            <source>On/Off</source>
+            <translation>開啟／關閉</translation>
+        </message>
+    </context>
 <context>
     <name>CameraGroupBox</name>
     <message>
@@ -1055,44 +1055,44 @@
     </message>
 </context>
 <context>
-    <name>OverlayMethodGroupBox</name>
-    <message>
-        <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="11"/>
-        <source>Brightness and Color (via overlay)</source>
-        <translation>亮度與色彩(透過內嵌介面)</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="23"/>
-        <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="82"/>
-        <source>On/Off</source>
-        <translation>啟動/關閉</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="34"/>
-        <source>Brightness</source>
-        <translation>亮度</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="92"/>
-        <source>Opacity</source>
-        <translation>透明度</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="144"/>
-        <source>Red</source>
-        <translation>紅</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="186"/>
-        <source>Green</source>
-        <translation>綠</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="229"/>
-        <source>Blue</source>
-        <translation>藍</translation>
-    </message>
-</context>
+        <name>OverlayMethodGroupBox</name>
+        <message>
+            <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="11" />
+            <source>Brightness and Color (via overlay)</source>
+            <translation>亮度與色彩（透過覆蓋介面調整）</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="23" />
+            <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="82" />
+            <source>On/Off</source>
+            <translation>開啟／關閉</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="34" />
+            <source>Brightness</source>
+            <translation>亮度</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="92" />
+            <source>Opacity</source>
+            <translation>不透明度</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="144" />
+            <source>Red</source>
+            <translation>紅色</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="186" />
+            <source>Green</source>
+            <translation>綠色</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/video_page/overlaycolorbright/OverlayMethodGroupBox.qml" line="229" />
+            <source>Blue</source>
+            <translation>藍色</translation>
+        </message>
+    </context>
 <context>
     <name>ProfileButtons</name>
     <message>
@@ -1224,113 +1224,217 @@
     </message>
 </context>
 <context>
-    <name>RootPage</name>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="13"/>
-        <source>Home</source>
-        <translation>首頁</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="24"/>
-        <source>Profiles</source>
-        <translation>設定檔</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="33"/>
-        <source>Video Profile</source>
-        <translation>影像設定檔</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="52"/>
-        <location filename="../src/res/qml/RootPage.qml" line="88"/>
-        <source>Apply</source>
-        <translation>套用</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="69"/>
-        <source>Chaperone Profile</source>
-        <translation>導護系統設定檔</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="102"/>
-        <source>Stats</source>
-        <translation>統計數據</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="114"/>
-        <source>Tracking Universe</source>
-        <translation>追蹤區間</translation>
-    </message>
-    <message>
-        <source>Unknown</source>
-        <translation type="vanished">未知</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="133"/>
-        <source>HMD Rotations</source>
-        <translation>HMD轉向</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="155"/>
-        <source>Dropped Frames</source>
-        <translation>丟失影格</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="171"/>
-        <source>Reprojected Frames</source>
-        <translation>再投影影格</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="193"/>
-        <source>Timed Out</source>
-        <translation>超時</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="209"/>
-        <source>Reprojection Ratio</source>
-        <translation>再投影比例</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="225"/>
-        <source>Microphone</source>
-        <translation>麥克風</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="277"/>
-        <source>Push-to-Talk</source>
-        <translation>按鍵發話</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="277"/>
-        <source>Push-to-Mute</source>
-        <translation>按件靜音</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="122"/>
-        <source>Sitting</source>
-        <translation>坐姿</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="123"/>
-        <source>Standing</source>
-        <translation>站姿</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="124"/>
-        <source>Unknown(%1)</source>
-        <translation>未知(%1)</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="409"/>
-        <source>%1 CCW</source>
-        <translation>%1 逆時鐘</translation>
-    </message>
-    <message>
-        <location filename="../src/res/qml/RootPage.qml" line="411"/>
-        <source>%1 CW</source>
-        <translation>%1 順時鐘</translation>
-    </message>
-</context>
+        <name>RootPage</name>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="13" />
+            <source>Home</source>
+            <translation>首頁</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="24" />
+            <source>Profiles</source>
+            <translation>設定檔</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="33" />
+            <source>Video Profile</source>
+            <translation>影像設定檔</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="52" />
+            <location filename="../src/res/qml/RootPage.qml" line="88" />
+            <source>Apply</source>
+            <translation>套用</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="69" />
+            <source>Chaperone Profile</source>
+            <translation>安全邊界設定檔</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="102" />
+            <source>Stats</source>
+            <translation>統計</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="114" />
+            <source>Tracking Universe</source>
+            <translation>追蹤座標空間</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="121" />
+            <source>Unknown</source>
+            <translation>未知</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="130" />
+            <source>HMD Rotations</source>
+            <translation>頭戴式裝置旋轉次數</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="152" />
+            <source>Dropped Frames</source>
+            <translation>掉幀數</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="168" />
+            <source>Reprojected Frames</source>
+            <translation>重投影影格數</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="190" />
+            <source>Timed Out</source>
+            <translation>逾時次數</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="206" />
+            <source>Reprojection Ratio</source>
+            <translation>重投影比例</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="222" />
+            <location filename="../src/res/qml/RootPage.qml" line="243" />
+            <source>Brightness</source>
+            <translation>亮度</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="232" />
+            <location filename="../src/res/qml/RootPage.qml" line="365" />
+            <source>On/Off</source>
+            <translation>開啟／關閉</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="286" />
+            <source>Pitch</source>
+            <translation>俯仰（Pitch）</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="335" />
+            <source>Front Calibrate</source>
+            <translation>正前方校正</translation>
+        </message>
+        <message>
+            <source>VRC Calibrate</source>
+            <translation>VRC校正</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="344" />
+            <source>Lock Pitch</source>
+            <translation>鎖定俯仰</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="355" />
+            <source>Height Toggle / Gravity Floor Offset</source>
+            <translation>高度切換／重力地面高度偏移</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="376" />
+            <source>Height Offset (+ is down)</source>
+            <translation>高度偏移量（正值表示向下）</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="403" />
+            <source>Set From Y-Offset</source>
+            <translation>從 Y 軸偏移量帶入</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="414" />
+            <source>Gravity Settings</source>
+            <translation>重力設定</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="422" />
+            <source>Gravity</source>
+            <translation>重力</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="437" />
+            <source>Gravity Strength (+ is down)</source>
+            <translation>重力強度（正值表示向下）</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="460" />
+            <source>Moon</source>
+            <translation>月球</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="468" />
+            <source>Mars</source>
+            <translation>火星</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="476" />
+            <source>Earth</source>
+            <translation>地球</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="484" />
+            <source>Jupiter</source>
+            <translation>木星</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="495" />
+            <source>Save Momentum</source>
+            <translation>保留動量</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="511" />
+            <source>Friction</source>
+            <translation>摩擦力</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="543" />
+            <source>Fling Strength</source>
+            <translation>甩動強度</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="590" />
+            <source>Microphone</source>
+            <translation>麥克風</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="642" />
+            <source>Push-to-Talk</source>
+            <translation>按鍵通話</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="642" />
+            <source>Push-to-Mute</source>
+            <translation>按鍵靜音</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="707" />
+            <location filename="../src/res/qml/RootPage.qml" line="815" />
+            <source>Sitting</source>
+            <translation>坐姿</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="709" />
+            <location filename="../src/res/qml/RootPage.qml" line="817" />
+            <source>Standing</source>
+            <translation>站立</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="711" />
+            <location filename="../src/res/qml/RootPage.qml" line="819" />
+            <source>Unknown(%1)</source>
+            <translation>未知（%1）</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="853" />
+            <source>%1 CCW</source>
+            <translation>%1° 逆時針</translation>
+        </message>
+        <message>
+            <location filename="../src/res/qml/RootPage.qml" line="855" />
+            <source>%1 CW</source>
+            <translation>%1° 順時針</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>重置</translation>
+        </message>
+    </context>
 <context>
     <name>RotateSpaceGroupBox</name>
     <message>

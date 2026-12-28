@@ -1299,6 +1299,82 @@
         <source>%1 CW</source>
         <translation>%1 CW</translation>
     </message>
+    <message>
+        <source>Brightness</source>
+        <translation>Brillo</translation>
+    </message>
+    <message>
+        <source>On/Off</source>
+        <translation>Activado/Desactivado</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Inclinación vertical</translation>
+    </message>
+    <message>
+        <source>Front Calibrate</source>
+        <translation>Calibrar frente</translation>
+    </message>
+    <message>
+        <source>VRC Calibrate</source>
+        <translation>Calibrar VRC</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Restablecer</translation>
+    </message>
+    <message>
+        <source>Lock Pitch</source>
+        <translation>Bloquear inclinación vertical</translation>
+    </message>
+    <message>
+        <source>Height Toggle / Gravity Floor Offset</source>
+        <translation>Alternar altura / Desplazamiento del suelo de gravedad</translation>
+    </message>
+    <message>
+        <source>Height Offset (+ is down)</source>
+        <translation>Desplazamiento de altura (+ es hacia abajo)</translation>
+    </message>
+    <message>
+        <source>Set From Y-Offset</source>
+        <translation>Establecer desde desplazamiento Y</translation>
+    </message>
+    <message>
+        <source>Gravity</source>
+        <translation>Gravedad</translation>
+    </message>
+    <message>
+        <source>Gravity Strength (+ is down)</source>
+        <translation>Fuerza de gravedad (+ es hacia abajo)</translation>
+    </message>
+    <message>
+        <source>Moon</source>
+        <translation>Luna</translation>
+    </message>
+    <message>
+        <source>Mars</source>
+        <translation>Marte</translation>
+    </message>
+    <message>
+        <source>Earth</source>
+        <translation>Tierra</translation>
+    </message>
+    <message>
+        <source>Jupiter</source>
+        <translation>Júpiter</translation>
+    </message>
+    <message>
+        <source>Save Momentum</source>
+        <translation>Guardar impulso</translation>
+    </message>
+    <message>
+        <source>Friction</source>
+        <translation>Fricción</translation>
+    </message>
+    <message>
+        <source>Fling Strength</source>
+        <translation>Fuerza de lanzamiento</translation>
+    </message>
 </context>
 <context>
     <name>RotateSpaceGroupBox</name>

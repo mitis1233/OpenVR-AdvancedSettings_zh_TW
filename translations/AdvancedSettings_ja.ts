@@ -1336,6 +1336,82 @@
         <source>%1 CW</source>
         <translation>%1 時計回り</translation>
     </message>
+    <message>
+        <source>Brightness</source>
+        <translation>明るさ</translation>
+    </message>
+    <message>
+        <source>On/Off</source>
+        <translation>有効</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>ピッチ</translation>
+    </message>
+    <message>
+        <source>Front Calibrate</source>
+        <translation>正面キャリブレーション</translation>
+    </message>
+    <message>
+        <source>VRC Calibrate</source>
+        <translation>VRCキャリブレーション</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <source>Lock Pitch</source>
+        <translation>ピッチを固定</translation>
+    </message>
+    <message>
+        <source>Height Toggle / Gravity Floor Offset</source>
+        <translation>高さの切り替え / 地面のオフセット</translation>
+    </message>
+    <message>
+        <source>Height Offset (+ is down)</source>
+        <translation>高さのオフセット (+で下向き)</translation>
+    </message>
+    <message>
+        <source>Set From Y-Offset</source>
+        <translation>Yオフセットから取得</translation>
+    </message>
+    <message>
+        <source>Gravity</source>
+        <translation>重力</translation>
+    </message>
+    <message>
+        <source>Gravity Strength (+ is down)</source>
+        <translation>重力の強さ (+で下向き)</translation>
+    </message>
+    <message>
+        <source>Moon</source>
+        <translation>月</translation>
+    </message>
+    <message>
+        <source>Mars</source>
+        <translation>火星</translation>
+    </message>
+    <message>
+        <source>Earth</source>
+        <translation>地球</translation>
+    </message>
+    <message>
+        <source>Jupiter</source>
+        <translation>木星</translation>
+    </message>
+    <message>
+        <source>Save Momentum</source>
+        <translation>慣性を保存</translation>
+    </message>
+    <message>
+        <source>Friction</source>
+        <translation>摩擦</translation>
+    </message>
+    <message>
+        <source>Fling Strength</source>
+        <translation>投げる動作の慣性</translation>
+    </message>
 </context>
 <context>
     <name>RotateSpaceGroupBox</name>

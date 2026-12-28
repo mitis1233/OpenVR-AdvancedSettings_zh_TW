@@ -1299,6 +1299,82 @@
         <source>%1 CW</source>
         <translation>%1 по часовой</translation>
     </message>
+    <message>
+        <source>Brightness</source>
+        <translation>Яркость</translation>
+    </message>
+    <message>
+        <source>On/Off</source>
+        <translation>Вкл/Выкл</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Тангаж</translation>
+    </message>
+    <message>
+        <source>Front Calibrate</source>
+        <translation>Калибровка по фронту</translation>
+    </message>
+    <message>
+        <source>VRC Calibrate</source>
+        <translation>Калибровка VRC</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Сбросить</translation>
+    </message>
+    <message>
+        <source>Lock Pitch</source>
+        <translation>Заблокировать тангаж</translation>
+    </message>
+    <message>
+        <source>Height Toggle / Gravity Floor Offset</source>
+        <translation>Переключение высоты/Смещение пола гравитации</translation>
+    </message>
+    <message>
+        <source>Height Offset (+ is down)</source>
+        <translation>Смещение высоты (+ вниз)</translation>
+    </message>
+    <message>
+        <source>Set From Y-Offset</source>
+        <translation>Установить из смещения по оси Y</translation>
+    </message>
+    <message>
+        <source>Gravity</source>
+        <translation>Гравитация</translation>
+    </message>
+    <message>
+        <source>Gravity Strength (+ is down)</source>
+        <translation>Сила гравитации (+ вниз)</translation>
+    </message>
+    <message>
+        <source>Moon</source>
+        <translation>Луна</translation>
+    </message>
+    <message>
+        <source>Mars</source>
+        <translation>Марс</translation>
+    </message>
+    <message>
+        <source>Earth</source>
+        <translation>Земля</translation>
+    </message>
+    <message>
+        <source>Jupiter</source>
+        <translation>Юпитер</translation>
+    </message>
+    <message>
+        <source>Save Momentum</source>
+        <translation>Сохранять инерцию</translation>
+    </message>
+    <message>
+        <source>Friction</source>
+        <translation>Сопротивление</translation>
+    </message>
+    <message>
+        <source>Fling Strength</source>
+        <translation>Сила подбрасывания</translation>
+    </message>
 </context>
 <context>
     <name>RotateSpaceGroupBox</name>
