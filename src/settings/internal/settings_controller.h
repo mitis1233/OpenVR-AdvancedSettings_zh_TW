@@ -344,6 +344,10 @@ private:
                           SettingCategory::Application,
                           QtInfo{ "hideSocials" },
                           false },
+        BoolSettingValue{ BoolSetting::APPLICATION_logToDisk,
+                          SettingCategory::Application,
+                          QtInfo{ "logToDisk" },
+                          false },
 
         BoolSettingValue{ BoolSetting::AUDIO_pttEnabled,
                           SettingCategory::Audio,

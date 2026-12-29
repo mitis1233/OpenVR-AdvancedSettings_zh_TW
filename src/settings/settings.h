@@ -37,6 +37,7 @@ enum class BoolSetting
     APPLICATION_autoApplyChaperone,
     APPLICATION_desktopModeToggle,
     APPLICATION_hideSocials,
+    APPLICATION_logToDisk,
 
     AUDIO_pttEnabled,
     AUDIO_pttShowNotification,

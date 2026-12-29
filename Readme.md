@@ -670,6 +670,7 @@ C:\Users\<使用者名稱>\AppData\Roaming\AdvancedSettings-Team\OpenVRAdvancedS
   - **關閉版本更新通知（Disable Notification of Newer Version Availability）**：關閉啟動時的新版本檢查（仍可手動重新整理檢查）。
   - **單獨輸入（Exclusive Input Toggle）**：啟用單獨輸入模式，只送出 OVRAS 按鍵綁定或應用程式按鍵綁定（OVRAS 系統按鍵綁定永遠有效）。
   - **隱藏社交（Hide Socials）**：隱藏 YouTube 與 Discord 按鈕。
+  - **log寫入硬碟（Log to Disk）**：預設關閉。關閉時不寫入 `AdvancedSettings.log`，也不產生 `AdvancedSettings-*.dmp` 崩潰傾印；開啟後立即恢復寫入日誌與崩潰傾印，設定會保存到 `OVR Advanced Settings.ini`。
 - **導護系統**
   - **強制使用 SteamVR 導護系統（需要重啟 SteamVR）**：強制使用 SteamVR 導護系統而不是原生系統（也會強制 Frame 使用導護系統而不是頭戴顯示器內建功能）。
   - **自動套用導護系統設定檔（Auto Apply Chaperone Profile）**：啟動時自動套用指定的導護設定檔，建議搭配「強制使用 SteamVR 導護系統」使用。

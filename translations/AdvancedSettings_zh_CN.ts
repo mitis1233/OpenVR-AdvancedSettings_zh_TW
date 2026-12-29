@@ -1477,6 +1477,11 @@
         <translation>隐藏社交</translation>
     </message>
     <message>
+        <location filename="../src/res/qml/SettingsPage.qml" line="185"/>
+        <source>Log to Disk</source>
+        <translation>日志写入硬盘</translation>
+    </message>
+    <message>
         <source>Reset Translation Warning</source>
         <translation type="vanished">重制翻译警告</translation>
     </message>

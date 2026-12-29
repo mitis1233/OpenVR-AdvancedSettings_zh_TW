@@ -1380,6 +1380,11 @@
     </message>
     <message>
         <location filename="../src/res/qml/SettingsPage.qml" line="185"/>
+        <source>Log to Disk</source>
+        <translation>Log auf Festplatte schreiben</translation>
+    </message>
+    <message>
+        <location filename="../src/res/qml/SettingsPage.qml" line="185"/>
         <source>Chaperone</source>
         <translation type="unfinished"></translation>
     </message>

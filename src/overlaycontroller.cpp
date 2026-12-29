@@ -1916,6 +1916,26 @@ bool OverlayController::hideSocials() const
         settings::BoolSetting::APPLICATION_hideSocials );
 }
 
+bool OverlayController::logToDisk() const
+{
+    return settings::getSetting( settings::BoolSetting::APPLICATION_logToDisk );
+}
+
+void OverlayController::setLogToDisk( bool value, bool notify )
+{
+    if ( logToDisk() == value )
+    {
+        return;
+    }
+    settings::setSetting( settings::BoolSetting::APPLICATION_logToDisk, value );
+    setLogToDiskEnabled( value );
+    if ( notify )
+    {
+        emit logToDiskChanged( value );
+    }
+    settings::saveChangedSettings();
+}
+
 QString OverlayController::language() const
 {
     return translations::currentLanguage();

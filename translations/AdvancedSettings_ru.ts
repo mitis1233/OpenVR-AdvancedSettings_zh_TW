@@ -1456,6 +1456,11 @@
     </message>
     <message>
         <location filename="../src/res/qml/SettingsPage.qml" line="185"/>
+        <source>Log to Disk</source>
+        <translation>Записывать журнал на диск</translation>
+    </message>
+    <message>
+        <location filename="../src/res/qml/SettingsPage.qml" line="185"/>
         <source>Chaperone</source>
         <translation>Chaperone</translation>
     </message>

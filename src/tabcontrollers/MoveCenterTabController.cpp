@@ -512,6 +512,12 @@ void MoveCenterTabController::setRotation( int value, bool notify )
 
         double angle = ( value - m_rotation ) * k_centidegreesToRadians;
 
+        // Height above the gravity floor is preserved while turning around
+        // the HMD, the same way calibration does.
+        double oldNormal[3];
+        currentGravityNormal( oldNormal );
+        const double oldAlong = gravityAlongNormal( oldNormal );
+
         // Get hmd pose matrix. Raw poses don't include our rotation or
         // orientation, so the pivot stays right while the space is tilted.
         vr::TrackedDevicePose_t
@@ -563,6 +569,7 @@ void MoveCenterTabController::setRotation( int value, bool notify )
         // Update UI offsets.
         m_offsetX += static_cast<float>( hmdRotDiff[0] );
         m_offsetZ += static_cast<float>( hmdRotDiff[2] );
+        reanchorGravityFloor( oldAlong );
         if ( notify )
         {
             emit offsetXChanged( m_offsetX );
@@ -1059,22 +1066,38 @@ void MoveCenterTabController::setHeightToggle( bool value, bool notify )
     // detect new activate
     if ( !m_heightToggle && value )
     {
-        // Don't move bump around on y axis if gravity is active
+        const double heightOffset = static_cast<double>( heightToggleOffset() );
+        // Don't move bump around if gravity is active
         if ( !m_gravityActive )
         {
-            m_offsetY += heightToggleOffset();
+            // Move along the current gravity axis so a tilted calibration
+            // still moves the player perpendicular to the floor.
+            double n[3];
+            currentGravityNormal( n );
+            m_offsetX += static_cast<float>( n[0] * heightOffset );
+            m_offsetY += static_cast<float>( n[1] * heightOffset );
+            m_offsetZ += static_cast<float>( n[2] * heightOffset );
+            emit offsetXChanged( m_offsetX );
             emit offsetYChanged( m_offsetY );
+            emit offsetZChanged( m_offsetZ );
         }
-        m_gravityFloor = heightToggleOffset();
+        m_gravityFloor = static_cast<float>( heightOffset );
     }
     // detect new deactivate
     else if ( m_heightToggle && !value )
     {
-        // Don't move bump around on y axis if gravity is active
+        const double heightOffset = static_cast<double>( heightToggleOffset() );
+        // Don't move bump around if gravity is active
         if ( !m_gravityActive )
         {
-            m_offsetY -= heightToggleOffset();
+            double n[3];
+            currentGravityNormal( n );
+            m_offsetX -= static_cast<float>( n[0] * heightOffset );
+            m_offsetY -= static_cast<float>( n[1] * heightOffset );
+            m_offsetZ -= static_cast<float>( n[2] * heightOffset );
+            emit offsetXChanged( m_offsetX );
             emit offsetYChanged( m_offsetY );
+            emit offsetZChanged( m_offsetZ );
         }
         m_gravityFloor = 0.0f;
     }
@@ -1094,12 +1117,32 @@ float MoveCenterTabController::heightToggleOffset() const
 
 void MoveCenterTabController::setHeightToggleOffset( float value, bool notify )
 {
+    const double previous = static_cast<double>( heightToggleOffset() );
     settings::setSetting( settings::DoubleSetting::PLAYSPACE_heightToggleOffset,
                           static_cast<double>( value ) );
 
     if ( notify )
     {
         emit heightToggleOffsetChanged( value );
+    }
+
+    // The setting is live while the toggle is on, so move the gravity floor
+    // (and the player when gravity is off) by the same amount as the change.
+    if ( m_heightToggle )
+    {
+        const double delta = static_cast<double>( value ) - previous;
+        if ( !m_gravityActive && delta != 0.0 )
+        {
+            double n[3];
+            currentGravityNormal( n );
+            m_offsetX += static_cast<float>( n[0] * delta );
+            m_offsetY += static_cast<float>( n[1] * delta );
+            m_offsetZ += static_cast<float>( n[2] * delta );
+            emit offsetXChanged( m_offsetX );
+            emit offsetYChanged( m_offsetY );
+            emit offsetZChanged( m_offsetZ );
+        }
+        m_gravityFloor = value;
     }
 }
 
@@ -1414,125 +1457,128 @@ void MoveCenterTabController::modOffsetYaw( float value, bool notify )
 }
 namespace
 {
-struct Vec3d
-{
-    double v[3] = { 0.0, 0.0, 0.0 };
-};
+    struct Vec3d
+    {
+        double v[3] = { 0.0, 0.0, 0.0 };
+    };
 
-struct Mat3d
-{
-    double m[3][3] = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } };
-};
+    struct Mat3d
+    {
+        double m[3][3] = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } };
+    };
 
-Mat3d rotationOf( const vr::HmdMatrix34_t& pose )
-{
-    Mat3d r;
-    for ( int i = 0; i < 3; i++ )
-        for ( int j = 0; j < 3; j++ )
-            r.m[i][j] = static_cast<double>( pose.m[i][j] );
-    return r;
-}
+    Mat3d rotationOf( const vr::HmdMatrix34_t& pose )
+    {
+        Mat3d r;
+        for ( int i = 0; i < 3; i++ )
+            for ( int j = 0; j < 3; j++ )
+                r.m[i][j] = static_cast<double>( pose.m[i][j] );
+        return r;
+    }
 
-Mat3d rotationOf( const vr::HmdMatrix33_t& rot )
-{
-    Mat3d r;
-    for ( int i = 0; i < 3; i++ )
-        for ( int j = 0; j < 3; j++ )
-            r.m[i][j] = static_cast<double>( rot.m[i][j] );
-    return r;
-}
+    Mat3d rotationOf( const vr::HmdMatrix33_t& rot )
+    {
+        Mat3d r;
+        for ( int i = 0; i < 3; i++ )
+            for ( int j = 0; j < 3; j++ )
+                r.m[i][j] = static_cast<double>( rot.m[i][j] );
+        return r;
+    }
 
-Mat3d mul( const Mat3d& a, const Mat3d& b )
-{
-    Mat3d r;
-    for ( int i = 0; i < 3; i++ )
-        for ( int j = 0; j < 3; j++ )
+    Mat3d mul( const Mat3d& a, const Mat3d& b )
+    {
+        Mat3d r;
+        for ( int i = 0; i < 3; i++ )
+            for ( int j = 0; j < 3; j++ )
+            {
+                r.m[i][j] = 0.0;
+                for ( int k = 0; k < 3; k++ )
+                    r.m[i][j] += a.m[i][k] * b.m[k][j];
+            }
+        return r;
+    }
+
+    Vec3d mul( const Mat3d& a, const Vec3d& b )
+    {
+        Vec3d r;
+        for ( int i = 0; i < 3; i++ )
         {
-            r.m[i][j] = 0.0;
+            r.v[i] = 0.0;
             for ( int k = 0; k < 3; k++ )
-                r.m[i][j] += a.m[i][k] * b.m[k][j];
+                r.v[i] += a.m[i][k] * b.v[k];
         }
-    return r;
-}
-
-Vec3d mul( const Mat3d& a, const Vec3d& b )
-{
-    Vec3d r;
-    for ( int i = 0; i < 3; i++ )
-    {
-        r.v[i] = 0.0;
-        for ( int k = 0; k < 3; k++ )
-            r.v[i] += a.m[i][k] * b.v[k];
+        return r;
     }
-    return r;
-}
 
-// a^T * b (matrices)
-Mat3d mulTM( const Mat3d& a, const Mat3d& b )
-{
-    Mat3d r;
-    for ( int i = 0; i < 3; i++ )
-        for ( int j = 0; j < 3; j++ )
+    // a^T * b (matrices)
+    Mat3d mulTM( const Mat3d& a, const Mat3d& b )
+    {
+        Mat3d r;
+        for ( int i = 0; i < 3; i++ )
+            for ( int j = 0; j < 3; j++ )
+            {
+                r.m[i][j] = 0.0;
+                for ( int k = 0; k < 3; k++ )
+                    r.m[i][j] += a.m[k][i] * b.m[k][j];
+            }
+        return r;
+    }
+
+    // a^T * b
+    Vec3d mulT( const Mat3d& a, const Vec3d& b )
+    {
+        Vec3d r;
+        for ( int i = 0; i < 3; i++ )
         {
-            r.m[i][j] = 0.0;
+            r.v[i] = 0.0;
             for ( int k = 0; k < 3; k++ )
-                r.m[i][j] += a.m[k][i] * b.m[k][j];
+                r.v[i] += a.m[k][i] * b.v[k];
         }
-    return r;
-}
-
-// a^T * b
-Vec3d mulT( const Mat3d& a, const Vec3d& b )
-{
-    Vec3d r;
-    for ( int i = 0; i < 3; i++ )
-    {
-        r.v[i] = 0.0;
-        for ( int k = 0; k < 3; k++ )
-            r.v[i] += a.m[k][i] * b.v[k];
+        return r;
     }
-    return r;
-}
 
-double wrapRadians( double v )
-{
-    while ( v > M_PI )
-        v -= 2.0 * M_PI;
-    while ( v <= -M_PI )
-        v += 2.0 * M_PI;
-    return v;
-}
-
-// Reads the HMD's *raw* pose (RawAndUncalibrated universe). The raw pose never
-// depends on the offsets / tilt this program applies, so there is no feedback
-// or one-frame lag between what we write and what we read.
-bool readHmdRawPose( vr::HmdMatrix34_t& pose )
-{
-    if ( !vr::VRSystem() )
+    double wrapRadians( double v )
     {
-        return false;
+        while ( v > M_PI )
+            v -= 2.0 * M_PI;
+        while ( v <= -M_PI )
+            v += 2.0 * M_PI;
+        return v;
     }
-    vr::TrackedDevicePose_t poses[vr::k_unMaxTrackedDeviceCount];
-    vr::VRSystem()->GetDeviceToAbsoluteTrackingPose(
-        vr::TrackingUniverseRawAndUncalibrated,
-        0.0f,
-        poses,
-        vr::k_unMaxTrackedDeviceCount );
-    const vr::TrackedDevicePose_t& hmd = poses[vr::k_unTrackedDeviceIndex_Hmd];
-    if ( !hmd.bPoseIsValid || !hmd.bDeviceIsConnected
-         || hmd.eTrackingResult != vr::TrackingResult_Running_OK )
-    {
-        return false;
-    }
-    pose = hmd.mDeviceToAbsoluteTracking;
-    return true;
-}
 
-Mat3d orientationRotation( double rollDeg, double pitchDeg, double yawDeg )
-{
-    return rotationOf( quaternion::toHmdMatrix33( quaternion::fromEulerAngles(
-        rollDeg * M_PI / 180.0, pitchDeg * M_PI / 180.0, yawDeg * M_PI / 180.0 ) ) );
-}
+    // Reads the HMD's *raw* pose (RawAndUncalibrated universe). The raw pose
+    // never depends on the offsets / tilt this program applies, so there is no
+    // feedback or one-frame lag between what we write and what we read.
+    bool readHmdRawPose( vr::HmdMatrix34_t& pose )
+    {
+        if ( !vr::VRSystem() )
+        {
+            return false;
+        }
+        vr::TrackedDevicePose_t poses[vr::k_unMaxTrackedDeviceCount];
+        vr::VRSystem()->GetDeviceToAbsoluteTrackingPose(
+            vr::TrackingUniverseRawAndUncalibrated,
+            0.0f,
+            poses,
+            vr::k_unMaxTrackedDeviceCount );
+        const vr::TrackedDevicePose_t& hmd
+            = poses[vr::k_unTrackedDeviceIndex_Hmd];
+        if ( !hmd.bPoseIsValid || !hmd.bDeviceIsConnected
+             || hmd.eTrackingResult != vr::TrackingResult_Running_OK )
+        {
+            return false;
+        }
+        pose = hmd.mDeviceToAbsoluteTracking;
+        return true;
+    }
+
+    Mat3d orientationRotation( double rollDeg, double pitchDeg, double yawDeg )
+    {
+        return rotationOf( quaternion::toHmdMatrix33(
+            quaternion::fromEulerAngles( rollDeg * M_PI / 180.0,
+                                         pitchDeg * M_PI / 180.0,
+                                         yawDeg * M_PI / 180.0 ) ) );
+    }
 } // namespace
 
 void MoveCenterTabController::calibrateFrontPitch()
@@ -1585,29 +1631,74 @@ bool MoveCenterTabController::calibratedGravityNormal( double normal[3] ) const
     return true;
 }
 
+void MoveCenterTabController::currentGravityNormal( double normal[3] ) const
+{
+    if ( !calibratedGravityNormal( normal ) )
+    {
+        for ( int i = 0; i < 3; i++ )
+        {
+            normal[i] = m_lastGravityNormal[i];
+        }
+    }
+}
+
+double
+    MoveCenterTabController::gravityAlongNormal( const double normal[3] ) const
+{
+    return normal[0] * static_cast<double>( m_offsetX )
+           + normal[1] * static_cast<double>( m_offsetY )
+           + normal[2] * static_cast<double>( m_offsetZ );
+}
+
 // How far the player currently is above the gravity floor, measured along the
 // gravity axis (positive = above the floor). Used to keep the player's height
 // unchanged across a calibration.
 double MoveCenterTabController::gravityHeightAboveFloor() const
 {
-    double n[3] = { 0.0, 1.0, 0.0 };
-    double calibrationFloor = 0.0;
-    if ( m_calibrationUndoValid )
+    double n[3];
+    currentGravityNormal( n );
+    return ( m_calibrationFloor + static_cast<double>( m_gravityFloor ) )
+           - gravityAlongNormal( n );
+}
+
+// A rotation around the HMD moves the offsets so the HMD stays put. The floor
+// plane has to move with it, otherwise gravity would land the player higher or
+// lower than the real floor after the rotation.
+void MoveCenterTabController::reanchorGravityFloor( double oldAlong )
+{
+    double n[3];
+    if ( calibratedGravityNormal( n ) )
     {
-        if ( !calibratedGravityNormal( n ) )
+        for ( int i = 0; i < 3; i++ )
         {
-            for ( int i = 0; i < 3; i++ )
-            {
-                n[i] = m_lastGravityNormal[i];
-            }
+            m_lastGravityNormal[i] = n[i];
         }
-        calibrationFloor = m_calibrationFloor;
     }
-    const double along = n[0] * static_cast<double>( m_offsetX )
-                         + n[1] * static_cast<double>( m_offsetY )
-                         + n[2] * static_cast<double>( m_offsetZ );
-    return ( calibrationFloor + static_cast<double>( m_gravityFloor ) )
-           - along;
+    else
+    {
+        for ( int i = 0; i < 3; i++ )
+        {
+            n[i] = m_lastGravityNormal[i];
+        }
+    }
+    m_calibrationFloor += gravityAlongNormal( n ) - oldAlong;
+}
+
+void MoveCenterTabController::resetGravityFloor()
+{
+    if ( m_heightToggle )
+    {
+        m_heightToggle = false;
+        emit heightToggleChanged( false );
+    }
+    m_gravityFloor = 0.0f;
+    m_calibrationFloor = 0.0;
+    m_lastGravityNormal[0] = 0.0;
+    m_lastGravityNormal[1] = 1.0;
+    m_lastGravityNormal[2] = 0.0;
+    m_velocity[0] = 0.0;
+    m_velocity[1] = 0.0;
+    m_velocity[2] = 0.0;
 }
 
 void MoveCenterTabController::calibrateFront( bool alsoYaw )
@@ -1659,7 +1750,8 @@ void MoveCenterTabController::calibrateFront( bool alsoYaw )
     const Vec3d g = mulT( B, forwardRaw );
     const double rollDeg = static_cast<double>( m_roll );
     const double yawDeg = static_cast<double>( m_yaw );
-    const double currentPitchRad = static_cast<double>( m_pitch ) * M_PI / 180.0;
+    const double currentPitchRad
+        = static_cast<double>( m_pitch ) * M_PI / 180.0;
     const bool solveYaw = alsoYaw && !lockYawToggle();
     const bool solveRoll = solveYaw && !lockRollToggle();
     double newPitchRad = currentPitchRad;
@@ -1675,19 +1767,22 @@ void MoveCenterTabController::calibrateFront( bool alsoYaw )
         // (locked) only the viewing direction is aligned, which does not
         // depend on the roll at all.
         const Mat3d Ot = mulTM( B, rotationOf( hmd ) );
-        newPitchRad = std::asin( std::max( -1.0, std::min( 1.0, -Ot.m[1][2] ) ) );
+        newPitchRad
+            = std::asin( std::max( -1.0, std::min( 1.0, -Ot.m[1][2] ) ) );
         if ( std::cos( newPitchRad ) > 1e-3 )
         {
             newYawDeg = std::atan2( Ot.m[0][2], Ot.m[2][2] ) * 180.0 / M_PI;
             if ( solveRoll )
             {
-                newRollDeg = std::atan2( Ot.m[1][0], Ot.m[1][1] ) * 180.0 / M_PI;
+                newRollDeg
+                    = std::atan2( Ot.m[1][0], Ot.m[1][1] ) * 180.0 / M_PI;
             }
         }
     }
     else
     {
-        auto levelError = [&]( double pitchRad ) {
+        auto levelError = [&]( double pitchRad )
+        {
             const Mat3d O = orientationRotation(
                 rollDeg, pitchRad * 180.0 / M_PI, yawDeg );
             return mulT( O, g ).v[1];
@@ -1709,11 +1804,10 @@ void MoveCenterTabController::calibrateFront( bool alsoYaw )
         const double p1 = wrapRadians( phi + spread );
         const double p2 = wrapRadians( phi - spread );
         // take the solution that needs the smallest change from now
-        newPitchRad
-            = std::abs( wrapRadians( p1 - currentPitchRad ) )
-                      <= std::abs( wrapRadians( p2 - currentPitchRad ) )
-                  ? p1
-                  : p2;
+        newPitchRad = std::abs( wrapRadians( p1 - currentPitchRad ) )
+                              <= std::abs( wrapRadians( p2 - currentPitchRad ) )
+                          ? p1
+                          : p2;
     }
     const float deltaDeg = static_cast<float>(
         wrapRadians( newPitchRad - currentPitchRad ) * 180.0 / M_PI );
@@ -2005,8 +2099,7 @@ void MoveCenterTabController::reset()
                       "basis is acquired!";
         return;
     }
-    m_heightToggle = false;
-    emit heightToggleChanged( m_heightToggle );
+    resetGravityFloor();
     m_oldOffsetX = 0.0f;
     m_oldOffsetY = 0.0f;
     m_oldOffsetZ = 0.0f;
@@ -2155,6 +2248,7 @@ void MoveCenterTabController::zeroOffsets()
     m_pitch = 0.0f;
     m_yaw = 0.0f;
     m_rotation = 0;
+    resetGravityFloor();
     emit offsetXChanged( m_offsetX );
     emit offsetYChanged( m_offsetY );
     emit offsetZChanged( m_offsetZ );
@@ -2746,6 +2840,7 @@ void MoveCenterTabController::resetOffsets( bool resetOffsetsJustPressed )
         m_pitch = 0.0f;
         m_yaw = 0.0f;
         m_rotation = 0;
+        resetGravityFloor();
         emit offsetXChanged( m_offsetX );
         emit offsetYChanged( m_offsetY );
         emit offsetZChanged( m_offsetZ );
@@ -3380,6 +3475,16 @@ void MoveCenterTabController::updateHandOrient()
         double yaw = 0.0;
         quaternion::toEulerAngles( newOrientation, roll, pitch, yaw );
 
+        const bool keepHmdInPlace
+            = !universeCenteredRotation() && hmdPose->bPoseIsValid;
+        double oldAlong = 0.0;
+        if ( keepHmdInPlace )
+        {
+            double oldNormal[3];
+            currentGravityNormal( oldNormal );
+            oldAlong = gravityAlongNormal( oldNormal );
+        }
+
         // set functions respect the axis locks, pitch and roll can't be
         // applied without the chaperone transforms
         if ( chaperoneTransformsValid() )
@@ -3390,7 +3495,7 @@ void MoveCenterTabController::updateHandOrient()
         setOffsetYaw( static_cast<float>( yaw * 180.0 / M_PI ), false );
 
         // keep the hmd in place, the same way setRotation does for turns
-        if ( !universeCenteredRotation() && hmdPose->bPoseIsValid )
+        if ( keepHmdInPlace )
         {
             // rotation the space actually got after locks, in raw axes
             vr::HmdMatrix34_t appliedOrientation = orientationOffsetMatrix();
@@ -3433,6 +3538,7 @@ void MoveCenterTabController::updateHandOrient()
             modOffsetX( offsetDiff.v[0], false );
             modOffsetY( offsetDiff.v[1], false );
             modOffsetZ( offsetDiff.v[2], false );
+            reanchorGravityFloor( oldAlong );
         }
     }
     m_lastOrientHandMatrix = handMatrix;
@@ -3494,31 +3600,29 @@ double MoveCenterTabController::gravityTimeStep( double wallSeconds )
 void MoveCenterTabController::updateGravity()
 {
     // Gravity axis (universe "up" in offset coordinates) and the floor along
-    // it. Without a calibration this is the plain offsetY axis with floor 0.
-    double n[3] = { 0.0, 1.0, 0.0 };
-    double calibrationFloor = 0.0;
-    if ( m_calibrationUndoValid )
+    // it. Without a tilted orientation this is the plain offsetY axis and the
+    // calibrated floor part is 0.
+    double n[3];
+    if ( calibratedGravityNormal( n ) )
     {
-        if ( calibratedGravityNormal( n ) )
+        for ( int i = 0; i < 3; i++ )
         {
-            for ( int i = 0; i < 3; i++ )
-            {
-                m_lastGravityNormal[i] = n[i];
-            }
+            m_lastGravityNormal[i] = n[i];
         }
-        else
-        {
-            for ( int i = 0; i < 3; i++ )
-            {
-                n[i] = m_lastGravityNormal[i];
-            }
-        }
-        calibrationFloor = m_calibrationFloor;
     }
+    else
+    {
+        for ( int i = 0; i < 3; i++ )
+        {
+            n[i] = m_lastGravityNormal[i];
+        }
+    }
+    const double calibrationFloor = m_calibrationFloor;
     // m_gravityFloor keeps holding only the height-toggle part.
     const double gravityFloor
         = calibrationFloor + static_cast<double>( m_gravityFloor );
-    auto heightAlongGravity = [&]() {
+    auto heightAlongGravity = [&]()
+    {
         return n[0] * static_cast<double>( m_offsetX )
                + n[1] * static_cast<double>( m_offsetY )
                + n[2] * static_cast<double>( m_offsetZ );
@@ -3583,15 +3687,14 @@ void MoveCenterTabController::updateGravity()
     }
 
     // clamp to terminal velocity
-    if ( m_calibrationUndoValid )
+    if ( hasTiltOffset() )
     {
         // The gravity axis is tilted here, so clamping every axis on its own
         // would bend the direction of travel once one axis saturates. Scale
         // the whole vector instead.
-        const double fastest = std::max(
-            { std::abs( m_velocity[0] ),
-              std::abs( m_velocity[1] ),
-              std::abs( m_velocity[2] ) } );
+        const double fastest = std::max( { std::abs( m_velocity[0] ),
+                                           std::abs( m_velocity[1] ),
+                                           std::abs( m_velocity[2] ) } );
         if ( fastest > k_terminalVelocity_mps )
         {
             const double scale = k_terminalVelocity_mps / fastest;

@@ -4,6 +4,7 @@
 #include <QFileInfo>
 #include <QtLogging>
 #include <QtDebug>
+#include <atomic>
 
 #ifdef _WIN32
 #    include <windows.h>
@@ -27,6 +28,7 @@
 namespace
 {
 FILE* g_log = nullptr;
+std::atomic<bool> g_logEnabled{ false };
 
 #ifdef _WIN32
 constexpr int kMaxDumps = 5;
@@ -133,6 +135,10 @@ DWORD WINAPI writeDumpThread( LPVOID param )
 
 void handleCrash( EXCEPTION_POINTERS* exception, const char* reason )
 {
+    if ( !g_logEnabled.load( std::memory_order_relaxed ) )
+    {
+        return;
+    }
     if ( InterlockedExchange( &g_handling, 1 ) != 0 )
     {
         return;
@@ -365,6 +371,11 @@ const char* signalName( int sig )
 // been called before (install() does that), which loads libgcc up front.
 void signalHandler( int sig, siginfo_t* info, void* )
 {
+    if ( !g_logEnabled.load( std::memory_order_relaxed ) )
+    {
+        raise( sig );
+        return;
+    }
     static volatile sig_atomic_t handling = 0;
     if ( !handling )
     {
@@ -410,16 +421,24 @@ void reportFatal( const char* reason )
 #endif
 }
 
-void install( const QString& directory, FILE* log )
+void install( const QString& directory, FILE* log, bool enabled )
 {
+#ifdef _WIN32
     g_log = log;
+#else
+    g_logFd = log ? fileno( log ) : -1;
+#endif
+    g_logEnabled.store( enabled, std::memory_order_relaxed );
 
 #ifdef _WIN32
     const auto native = QDir::toNativeSeparators( directory ).toStdWString();
     if ( !native.empty() && native.size() < std::size( g_dumpDir ) )
     {
         wcsncpy_s( g_dumpDir, native.c_str(), _TRUNCATE );
-        removeOldDumps( directory );
+        if ( enabled )
+        {
+            removeOldDumps( directory );
+        }
     }
 
     // Reserve stack for the handler on the main thread, so a stack overflow
@@ -435,7 +454,6 @@ void install( const QString& directory, FILE* log )
     qInfo() << "Crash dumps are written to" << directory;
 #else
     Q_UNUSED( directory );
-    g_logFd = log ? fileno( log ) : -1;
 
     void* warmUp[1];
     backtrace( warmUp, 1 );
@@ -454,5 +472,27 @@ void install( const QString& directory, FILE* log )
         sigaction( sig, &action, nullptr );
     }
 #endif
+}
+
+void setEnabled( bool enabled, FILE* log )
+{
+    if ( enabled )
+    {
+#ifdef _WIN32
+        g_log = log;
+#else
+        g_logFd = log ? fileno( log ) : -1;
+#endif
+        g_logEnabled.store( true, std::memory_order_relaxed );
+    }
+    else
+    {
+        g_logEnabled.store( false, std::memory_order_relaxed );
+#ifdef _WIN32
+        g_log = nullptr;
+#else
+        g_logFd = -1;
+#endif
+    }
 }
 } // namespace crash_handler

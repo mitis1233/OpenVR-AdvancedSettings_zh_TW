@@ -1492,6 +1492,11 @@
         <translation>ソーシャルを非表示</translation>
     </message>
     <message>
+        <location filename="../src/res/qml/SettingsPage.qml" line="185"/>
+        <source>Log to Disk</source>
+        <translation>ログをディスクに書き込む</translation>
+    </message>
+    <message>
         <source>Reset Translation Warning</source>
         <translation type="vanished">翻訳の警告をリセット</translation>
     </message>

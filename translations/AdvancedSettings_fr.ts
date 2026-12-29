@@ -1457,6 +1457,11 @@
     </message>
     <message>
         <location filename="../src/res/qml/SettingsPage.qml" line="185"/>
+        <source>Log to Disk</source>
+        <translation>Écrire le journal sur le disque</translation>
+    </message>
+    <message>
+        <location filename="../src/res/qml/SettingsPage.qml" line="185"/>
         <source>Chaperone</source>
         <translation>Chaperone</translation>
     </message>

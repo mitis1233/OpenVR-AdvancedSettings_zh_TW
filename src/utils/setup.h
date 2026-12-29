@@ -132,3 +132,7 @@ void forceRemoveApplicationManifest();
 QString logDirectory();
 
 void setUpLogging();
+
+// Opens or closes AdvancedSettings.log and enables or disables crash dumps at
+// runtime (the "Log to Disk" setting).
+void setLogToDiskEnabled( bool enabled );

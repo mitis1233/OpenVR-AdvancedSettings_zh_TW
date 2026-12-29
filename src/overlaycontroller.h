@@ -90,6 +90,8 @@ class OverlayController : public QObject
                     setDesktopModeToggle NOTIFY desktopModeToggleChanged )
     Q_PROPERTY( bool hideSocials READ hideSocials WRITE setHideSocials NOTIFY
                     hideSocialsChanged )
+    Q_PROPERTY( bool logToDisk READ logToDisk WRITE setLogToDisk NOTIFY
+                    logToDiskChanged )
     Q_PROPERTY( QString language READ language WRITE setLanguage NOTIFY
                     languageChanged )
 
@@ -273,6 +275,7 @@ public:
     double soundVolume() const;
     bool desktopModeToggle() const;
     bool hideSocials() const;
+    bool logToDisk() const;
     QString language() const;
 
 public slots:
@@ -303,6 +306,7 @@ public slots:
     void setSoundVolume( double value, bool notify = true );
     void setDesktopModeToggle( bool value, bool notify = true );
     void setHideSocials( bool value, bool notify = true );
+    void setLogToDisk( bool value, bool notify = true );
     void setLanguage( QString value, bool notify = true );
 
 signals:
@@ -319,6 +323,7 @@ signals:
     void soundVolumeChanged( double value );
     void desktopModeToggleChanged( bool value );
     void hideSocialsChanged( bool value );
+    void logToDiskChanged( bool value );
     void languageChanged( QString value );
     void submitLastTextField( unsigned long value = 0 );
 };

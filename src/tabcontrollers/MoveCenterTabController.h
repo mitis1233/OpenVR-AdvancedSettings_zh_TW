@@ -400,7 +400,13 @@ private:
     void releaseOrientSource( OrientSource source );
     vr::TrackedDeviceIndex_t orientSourceDeviceIndex() const;
     bool calibratedGravityNormal( double normal[3] ) const;
+    void currentGravityNormal( double normal[3] ) const;
+    double gravityAlongNormal( const double normal[3] ) const;
     double gravityHeightAboveFloor() const;
+    // Keeps the floor at the same distance below the player after a rotation
+    // around the HMD (the offsets are adjusted so the HMD does not move).
+    void reanchorGravityFloor( double oldAlong );
+    void resetGravityFloor();
     double gravityTimeStep( double wallSeconds );
     void updateGravity();
     void updateSpace( bool forceUpdate = false );

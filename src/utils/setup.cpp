@@ -1,4 +1,5 @@
 #include "setup.h"
+#include "../settings/settings.h"
 #include "../settings/internal/settings_internal.h"
 #include "../application_strings.h"
 #include "crash_handler.h"
@@ -380,8 +381,12 @@ QString logDirectory()
     return QFileInfo( settings::getQSettings().fileName() ).absolutePath();
 }
 
-void setUpLogging()
+static void openLogFile()
 {
+    if ( f )
+    {
+        return;
+    }
     const auto logPath = logDirectory() + "/AdvancedSettings.log";
     trimLogFile( logPath );
 #ifdef _WIN32
@@ -390,17 +395,46 @@ void setUpLogging()
 #else
     f = fopen( QFile::encodeName( logPath ).constData(), "a" );
 #endif
+}
+
+static void closeLogFile()
+{
+    crash_handler::setEnabled( false, nullptr );
+    if ( f )
+    {
+        fclose( f );
+        f = nullptr;
+    }
+}
+
+void setLogToDiskEnabled( bool enabled )
+{
+    if ( enabled )
+    {
+        openLogFile();
+        crash_handler::setEnabled( true, f );
+    }
+    else
+    {
+        closeLogFile();
+    }
+}
+
+void setUpLogging()
+{
+    const bool logToDisk
+        = settings::getSetting( settings::BoolSetting::APPLICATION_logToDisk );
+    if ( logToDisk )
+    {
+        openLogFile();
+    }
     qInstallMessageHandler( mainQtMessageHandler );
     // The app usually leaves through exit(), so close the log from atexit
     std::atexit(
         []()
         {
             qInstallMessageHandler( nullptr );
-            if ( f )
-            {
-                fclose( f );
-                f = nullptr;
-            }
+            closeLogFile();
         } );
 
     //We dont' want internal errors about QT audio since we wrap it a bit on our
@@ -420,5 +454,5 @@ void setUpLogging()
                                  qVersion(),
                                  QSysInfo::currentCpuArchitecture() );
 
-    crash_handler::install( logDirectory(), f );
+    crash_handler::install( logDirectory(), f, logToDisk );
 }

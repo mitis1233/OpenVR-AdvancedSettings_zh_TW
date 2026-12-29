@@ -177,6 +177,18 @@ MyStackViewPage {
                         OverlayController.setHideSocials(this.checked, true)
                     }
                 }
+                LineSeparator {
+                }
+                MyToggleButton {
+                    id: logToDiskToggle
+                    Layout.preferredHeight: groupBoxRowHeight
+                    text: qsTr("Log to Disk")
+                    Layout.fillWidth: true
+                    Layout.rightMargin: 0
+                    onToggled: {
+                        OverlayController.setLogToDisk(this.checked, true)
+                    }
+                }
             }
         }
 
@@ -364,6 +376,7 @@ MyStackViewPage {
                 autoApplyChaperoneToggleButton.checked = OverlayController.autoApplyChaperoneEnabled
                 desktopModeToggleButton.checked = OverlayController.desktopModeToggle
                 hideSocialsToggleButton.checked = OverlayController.hideSocials
+                logToDiskToggle.checked = OverlayController.logToDisk
 
 
                 reloadChaperoneProfiles()
@@ -420,6 +433,9 @@ MyStackViewPage {
             }
             function onHideSocialsChanged(){
                 hideSocialsToggleButton.checked = OverlayController.hideSocials
+            }
+            function onLogToDiskChanged(){
+                logToDiskToggle.checked = OverlayController.logToDisk
             }
         }
         Connections{
