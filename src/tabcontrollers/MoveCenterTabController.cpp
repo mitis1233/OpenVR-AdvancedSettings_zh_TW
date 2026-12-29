@@ -1922,14 +1922,12 @@ void MoveCenterTabController::calibrateFront( bool alsoYaw )
 
 void MoveCenterTabController::resetFrontCalibration()
 {
-    const bool hadUndo = m_calibrationUndoValid;
-    // A valid calibration undo restores the exact state from before the last
-    // calibration. If no calibration is pending (fresh start, or the state was
-    // explicitly zeroed in the meantime), the snapshot is a zeroed one, so
-    // Reset still returns the pitch to its original level instead of silently
-    // doing nothing.
-    const CalibrationUndo undo
-        = hadUndo ? m_calibrationUndo : CalibrationUndo{};
+    // Nothing to undo: leave the current offsets and gravity floor untouched.
+    if ( !m_calibrationUndoValid )
+    {
+        return;
+    }
+    const CalibrationUndo undo = m_calibrationUndo;
     m_calibrationUndoValid = false;
     m_calibrationUndo = CalibrationUndo{};
     m_calibrationFloor = undo.calibrationFloor;
@@ -2091,14 +2089,14 @@ void MoveCenterTabController::returnFromOrigin()
 //do same thing as zerooffsets....
 void MoveCenterTabController::reset()
 {
-    m_calibrationUndoValid = false;
-    m_calibrationUndo = CalibrationUndo{};
     if ( !m_chaperoneBasisAcquired )
     {
         qWarning() << "WARNING: Attempted reset offsets before chaperone "
                       "basis is acquired!";
         return;
     }
+    m_calibrationUndoValid = false;
+    m_calibrationUndo = CalibrationUndo{};
     resetGravityFloor();
     m_oldOffsetX = 0.0f;
     m_oldOffsetY = 0.0f;

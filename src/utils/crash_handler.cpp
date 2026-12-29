@@ -27,7 +27,11 @@
 
 namespace
 {
-FILE* g_log = nullptr;
+#ifdef _WIN32
+std::atomic<FILE*> g_log{ nullptr };
+#else
+std::atomic<int> g_logFd{ -1 };
+#endif
 std::atomic<bool> g_logEnabled{ false };
 
 #ifdef _WIN32
@@ -62,10 +66,11 @@ CrashScratch g_scratch;
 //Forces Writing to the file, regardless of if it's locked by another method.
 void logRaw( const char* text )
 {
-    if ( g_log )
+    FILE* file = g_log.load( std::memory_order_acquire );
+    if ( file )
     {
-        _fwrite_nolock( text, 1, strlen( text ), g_log );
-        _fflush_nolock( g_log );
+        _fwrite_nolock( text, 1, strlen( text ), file );
+        _fflush_nolock( file );
     }
 }
 
@@ -135,7 +140,7 @@ DWORD WINAPI writeDumpThread( LPVOID param )
 
 void handleCrash( EXCEPTION_POINTERS* exception, const char* reason )
 {
-    if ( !g_logEnabled.load( std::memory_order_relaxed ) )
+    if ( !g_logEnabled.load( std::memory_order_acquire ) )
     {
         return;
     }
@@ -336,15 +341,15 @@ void removeOldDumps( const QString& directory )
 
 #else // Linux
 
-int g_logFd = -1;
 // Room for the handler to run after a stack overflow.
 char g_altStack[64 * 1024];
 
 void writeRaw( const char* text )
 {
-    if ( g_logFd >= 0 )
+    const int fd = g_logFd.load( std::memory_order_acquire );
+    if ( fd >= 0 )
     {
-        [[maybe_unused]] auto written = write( g_logFd, text, strlen( text ) );
+        [[maybe_unused]] auto written = write( fd, text, strlen( text ) );
     }
 }
 
@@ -371,7 +376,7 @@ const char* signalName( int sig )
 // been called before (install() does that), which loads libgcc up front.
 void signalHandler( int sig, siginfo_t* info, void* )
 {
-    if ( !g_logEnabled.load( std::memory_order_relaxed ) )
+    if ( !g_logEnabled.load( std::memory_order_acquire ) )
     {
         raise( sig );
         return;
@@ -397,9 +402,10 @@ void signalHandler( int sig, siginfo_t* info, void* )
                   "<offset>):\n" );
         void* frames[64];
         const int count = backtrace( frames, 64 );
-        if ( g_logFd >= 0 )
+        const int fd = g_logFd.load( std::memory_order_acquire );
+        if ( fd >= 0 )
         {
-            backtrace_symbols_fd( frames, count, g_logFd );
+            backtrace_symbols_fd( frames, count, fd );
         }
     }
     // SA_RESETHAND put the default action back: re-raise so the process
@@ -424,11 +430,11 @@ void reportFatal( const char* reason )
 void install( const QString& directory, FILE* log, bool enabled )
 {
 #ifdef _WIN32
-    g_log = log;
+    g_log.store( log, std::memory_order_release );
 #else
-    g_logFd = log ? fileno( log ) : -1;
+    g_logFd.store( log ? fileno( log ) : -1, std::memory_order_release );
 #endif
-    g_logEnabled.store( enabled, std::memory_order_relaxed );
+    g_logEnabled.store( enabled, std::memory_order_release );
 
 #ifdef _WIN32
     const auto native = QDir::toNativeSeparators( directory ).toStdWString();
@@ -451,7 +457,10 @@ void install( const QString& directory, FILE* log, bool enabled )
     std::set_terminate( terminateHandler );
     _set_invalid_parameter_handler( invalidParameterHandler );
     _set_purecall_handler( purecallHandler );
-    qInfo() << "Crash dumps are written to" << directory;
+    if ( enabled )
+    {
+        qInfo() << "Crash dumps are written to" << directory;
+    }
 #else
     Q_UNUSED( directory );
 
@@ -479,19 +488,28 @@ void setEnabled( bool enabled, FILE* log )
     if ( enabled )
     {
 #ifdef _WIN32
-        g_log = log;
+        g_log.store( log, std::memory_order_release );
 #else
-        g_logFd = log ? fileno( log ) : -1;
+        g_logFd.store( log ? fileno( log ) : -1, std::memory_order_release );
 #endif
-        g_logEnabled.store( true, std::memory_order_relaxed );
+#ifdef _WIN32
+        const bool wasEnabled
+            = g_logEnabled.exchange( true, std::memory_order_acq_rel );
+        if ( !wasEnabled && g_dumpDir[0] != L'\0' )
+        {
+            removeOldDumps( QString::fromWCharArray( g_dumpDir ) );
+        }
+#else
+        g_logEnabled.store( true, std::memory_order_release );
+#endif
     }
     else
     {
-        g_logEnabled.store( false, std::memory_order_relaxed );
+        g_logEnabled.store( false, std::memory_order_release );
 #ifdef _WIN32
-        g_log = nullptr;
+        g_log.store( nullptr, std::memory_order_release );
 #else
-        g_logFd = -1;
+        g_logFd.store( -1, std::memory_order_release );
 #endif
     }
 }

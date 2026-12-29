@@ -1,6 +1,5 @@
 import QtQuick 2.7
 import QtQuick.Controls.Basic
-import QtQuick.Controls.Basic
 import QtQuick.Layouts 1.3
 import ovras.advsettings 1.0
 import "common"
@@ -75,14 +74,10 @@ MyStackViewPage {
                                 val = 100.0
                             }
 
-                            var v = (val/100).toFixed(0)
-                            if (v <= volumeSlider.to) {
-                                chaperoneVisibilitySlider.value = v
-                            } else {
-                                ChaperoneTabController.setBoundsVisibility(v, false)
-                            }
+                            var v = Math.min(1.0, Math.max(0.0, val / 100.0))
+                            volumeSlider.value = v
                         }
-                        text = Math.round(ChaperoneTabController.boundsVisibility * 100) + "%"
+                        text = Math.round(volumeSlider.value * 100) + "%"
                     }
                 }
             }

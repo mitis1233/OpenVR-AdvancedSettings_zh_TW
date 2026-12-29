@@ -10,14 +10,18 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QLoggingCategory>
+#include <atomic>
 #include <cstdlib>
+#include <mutex>
 #ifdef ENABLE_DEBUG_LOGGING
 constexpr auto debugLoggingEnabled = true;
 #else
 constexpr auto debugLoggingEnabled = false;
 #endif
 
-static FILE* f;
+static std::atomic<FILE*> g_logFile{ nullptr };
+static std::atomic<bool> g_logEnabled{ false };
+static std::mutex g_logMutex;
 
 // On startup, a log over kMaxLogSize has its oldest lines dropped until it is
 // at most kTrimmedLogSize. No trimming happens while the program is running.
@@ -74,11 +78,18 @@ void mainQtMessageHandler( QtMsgType type,
     // Format: [Level] yyyy-MM-dd hh:mm:ss.zzz message
     const QString line
         = QString( "[%1] %2 %3" ).arg( severityTag( type ), timestamp, msg );
-    if ( f )
+    if ( g_logEnabled.load( std::memory_order_acquire ) )
     {
-        // Always UTF-8 for localization
-        fprintf( f, "%s\n", line.toUtf8().constData() );
-        fflush( f );
+        std::lock_guard<std::mutex> lock( g_logMutex );
+        if ( g_logEnabled.load( std::memory_order_relaxed ) )
+        {
+            if ( FILE* file = g_logFile.load( std::memory_order_relaxed ) )
+            {
+                // Always UTF-8 for localization
+                fprintf( file, "%s\n", line.toUtf8().constData() );
+                fflush( file );
+            }
+        }
     }
     if ( type == QtFatalMsg )
     {
@@ -383,7 +394,8 @@ QString logDirectory()
 
 static void openLogFile()
 {
-    if ( f )
+    std::lock_guard<std::mutex> lock( g_logMutex );
+    if ( g_logFile.load( std::memory_order_relaxed ) )
     {
         return;
     }
@@ -391,19 +403,30 @@ static void openLogFile()
     trimLogFile( logPath );
 #ifdef _WIN32
     //This is to prevent issues with JP/CN etc.
-    f = _wfopen( logPath.toStdWString().c_str(), L"a" );
+    FILE* file = _wfopen( logPath.toStdWString().c_str(), L"a" );
 #else
-    f = fopen( QFile::encodeName( logPath ).constData(), "a" );
+    FILE* file = fopen( QFile::encodeName( logPath ).constData(), "a" );
 #endif
+    g_logFile.store( file, std::memory_order_release );
+}
+
+static void disableLogFile()
+{
+    // Stop new log lines first, then tell the crash handler not to write. The
+    // file itself stays open until exit so a concurrent log call can never use
+    // a closed FILE*.
+    g_logEnabled.store( false, std::memory_order_release );
+    crash_handler::setEnabled( false, nullptr );
 }
 
 static void closeLogFile()
 {
-    crash_handler::setEnabled( false, nullptr );
-    if ( f )
+    disableLogFile();
+    std::lock_guard<std::mutex> lock( g_logMutex );
+    FILE* file = g_logFile.exchange( nullptr, std::memory_order_acq_rel );
+    if ( file )
     {
-        fclose( f );
-        f = nullptr;
+        fclose( file );
     }
 }
 
@@ -412,11 +435,16 @@ void setLogToDiskEnabled( bool enabled )
     if ( enabled )
     {
         openLogFile();
-        crash_handler::setEnabled( true, f );
+        FILE* file = g_logFile.load( std::memory_order_acquire );
+        if ( file )
+        {
+            g_logEnabled.store( true, std::memory_order_release );
+        }
+        crash_handler::setEnabled( true, file );
     }
     else
     {
-        closeLogFile();
+        disableLogFile();
     }
 }
 
@@ -424,9 +452,15 @@ void setUpLogging()
 {
     const bool logToDisk
         = settings::getSetting( settings::BoolSetting::APPLICATION_logToDisk );
+    FILE* file = nullptr;
     if ( logToDisk )
     {
         openLogFile();
+        file = g_logFile.load( std::memory_order_acquire );
+        if ( file )
+        {
+            g_logEnabled.store( true, std::memory_order_release );
+        }
     }
     qInstallMessageHandler( mainQtMessageHandler );
     // The app usually leaves through exit(), so close the log from atexit
@@ -454,5 +488,5 @@ void setUpLogging()
                                  qVersion(),
                                  QSysInfo::currentCpuArchitecture() );
 
-    crash_handler::install( logDirectory(), f, logToDisk );
+    crash_handler::install( logDirectory(), file, logToDisk );
 }

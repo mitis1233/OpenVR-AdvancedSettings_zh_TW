@@ -133,6 +133,7 @@ QString logDirectory();
 
 void setUpLogging();
 
-// Opens or closes AdvancedSettings.log and enables or disables crash dumps at
-// runtime (the "Log to Disk" setting).
+// Enables or disables AdvancedSettings.log and crash dumps at runtime (the
+// "Log to Disk" setting). The log file is opened on first use and closed at
+// exit.
 void setLogToDiskEnabled( bool enabled );
